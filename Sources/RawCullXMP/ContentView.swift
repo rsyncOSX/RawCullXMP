@@ -133,8 +133,10 @@ struct StatusBar: View {
     var body: some View {
         HStack {
             if let folder = model.folder {
-                Text(folder.path(percentEncoded: false)).lineLimit(1).truncationMode(.middle)
-                Text("· \(model.photos.count) photos · \(model.ratings.count) rated · \(model.hasSidecar.count) sidecars")
+                HStack(spacing: 4) {
+                    Text(folder.path(percentEncoded: false)).lineLimit(1).truncationMode(.middle)
+                    Text("· \(model.photos.count) photos · \(model.ratings.count) rated · \(model.hasSidecar.count) sidecars")
+                }
             } else {
                 Text("No catalog")
             }
