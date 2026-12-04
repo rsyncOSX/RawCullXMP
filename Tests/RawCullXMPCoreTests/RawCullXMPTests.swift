@@ -146,7 +146,7 @@ struct RoundTripTests {
         #expect(actions["_DSC3.JPG"] == .skipped(.sidecarSharedWith("_DSC3.ARW")))
         #expect(actions["_DSC4.DNG"] == .skipped(.embeddedXMPFormat))
         #expect(actions["_DSC5.ARW"] == .skipped(.noAppDecision))
-        _ = try await engine.apply(export).results
+        _ = await engine.apply(export).results
 
         #expect(try names(in: catalog).filter { $0.hasSuffix(".xmp") } == ["_DSC1.xmp", "_DSC2.xmp", "_DSC3.xmp"])
         #expect(try text("_DSC1.xmp", in: catalog).contains(#"xmp:Rating="3""#))
@@ -174,7 +174,7 @@ struct RoundTripTests {
         #expect(changes.map(\.fileName) == ["_DSC1.ARW", "_DSC2.ARW"])
 
         // 5. Import.
-        let results = try await engine.apply(check).results
+        let results = await engine.apply(check).results
         let stored = try await XMPExchangeAdapter.storeImported(results, plan: check, store: store, engine: engine)
         #expect(stored == (["_DSC1.ARW": 5, "_DSC2.ARW": nil] as [String: Int?]))
         #expect(store.ratings(in: catalog) == ["_DSC1.ARW": 5, "_DSC3.ARW": -1, "_DSC3.JPG": -1, "_DSC4.DNG": 4])
@@ -205,7 +205,7 @@ struct RoundTripTests {
 
         let plan = try await engine.planImport(folder: catalog, items: items())
         #expect(plan.conflicts.map(\.fileName) == ["_DSC1.ARW"])
-        let results = try await engine.apply(plan, resolutions: ["_DSC1.ARW": .keepSidecar]).results
+        let results = await engine.apply(plan, resolutions: ["_DSC1.ARW": .keepSidecar]).results
         try await XMPExchangeAdapter.storeImported(results, plan: plan, store: store, engine: engine)
         #expect(store.rating(for: "_DSC1.ARW", in: catalog) == 2)
         #expect(try await engine.planImport(folder: catalog, items: items()).conflicts.isEmpty)

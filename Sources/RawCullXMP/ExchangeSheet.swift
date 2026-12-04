@@ -126,19 +126,13 @@ struct ExchangeSheet: View {
         guard let plan else { return }
         working = true
         defer { working = false }
-        let applied: [XMPApplyResult]
-        do {
-            let outcome = try await model.engine.apply(plan, resolutions: resolutions)
-            applied = outcome.results
-            if let stateError = outcome.stateError {
-                // Sidecars were written but the exchange state was not saved.
-                // The results still hold values to import; the next plan finds
-                // the written files in step.
-                failure = stateError.localizedDescription
-            }
-        } catch {
-            failure = error.localizedDescription
-            return
+        let outcome = await model.engine.apply(plan, resolutions: resolutions)
+        let applied = outcome.results
+        if let stateError = outcome.stateError {
+            // Sidecars were written but the exchange state was not saved. The
+            // results still hold values to import; the next plan finds the
+            // written files in step.
+            failure = stateError.localizedDescription
         }
         results = applied
         do {
