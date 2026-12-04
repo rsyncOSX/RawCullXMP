@@ -6,7 +6,7 @@ later sections build on the state earlier ones leave behind. Fill in the
 **Result** column (✅ pass · ❌ fail · ⚠️ odd) and add notes, then report the
 filled-in file.
 
-Tested on: `2026-12-04` · macOS: `27.2.1` · XMPSidecarKit commit: `51a3fea` ·
+Tested on: `2026-12-04` · macOS: `27.2.1` · XMPSidecarKit commit: `75f4470` ·
 Editors used: `__________`
 
 Test folder used: `~/XMPTest` (flat, no `A` subfolder): 10 ARW from `Moskus`,
@@ -71,7 +71,7 @@ diff "$TEST/DSC06780.before.xmp" "$TEST/A/DSC06780.xmp"   # what a write changed
 
 | RawCull key | Stored in app | Written to `xmp:Rating` | Preview shows |
 | --- | --- | --- | --- |
-| *(none)* / ⌫ | unrated | not written | – |
+| *(none)* / ⌫ | unrated | not written; `0` if cleared after an exchange | – |
 | X | reject (-1) | `-1` | reject |
 | P or 0 | keeper (0) | `1` | 1★ |
 | 1 or 2 | 2 | `2` | 2★ |
@@ -152,7 +152,7 @@ it while the editor writes.
 | 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | | |
 | 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | | |
 | 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
-| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | *Skipped: no rating in app* — clearing in the app does **not** clear the sidecar | | |
+| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | | |
 | 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | | |
 | 4.12 | …then ⇧⌘E | **Create sidecar** for that file | | |
 
@@ -215,6 +215,10 @@ Give folder **A** a mix: rejects, keepers, 2–5 stars, unrated. Destination:
 | --- | --- | --- | --- | --- |
 | 8.1 | Copy of a full shoot (500+ RAW), rate ~50, export | Preview opens in reasonable time (note seconds); export completes | | |
 | 8.2 | Reopen | "Checking sidecars…" finishes quickly; UI stays responsive | | |
+| 8.3 | Change ~50 ratings, ⇧⌘E, watch the sheet | A progress bar with the file count while planning, then while applying; a **Stop** button only while applying | | |
+| 8.4 | Export again with ~50 changes, press **Stop** partway | Export stops between files and says how far it got; `ls -a` shows no `.tmp` files; the sidecars written so far have the new ratings, the rest are untouched | | |
+| 8.5 | ⇧⌘E after 8.4 | Only the files not reached are listed to create or update; the stopped ones are *Unchanged* | | |
+| 8.6 | Same as 8.4 with an import (change ratings in the editor first) | Import stops; ratings imported so far are kept in the app; ⇧⌘I again lists only the rest | | |
 
 ---
 
@@ -275,7 +279,6 @@ progress and cancellation are done. First thing: check that CI passed for
   planning and applying, and Stop during an export (files done are kept,
   planning again carries on).
 - Give the copy sheet a Stop button; the cancellation it needs is in place.
-- Clean up the two old `try` warnings in the tests.
 
 ### Later
 

@@ -203,7 +203,7 @@ struct RoundTripTests {
 
     @Test func `unrating in RawCull clears the sidecar rating`() async throws {
         try store.updateRatings(fileNames: ["_DSC1.ARW"], rating: 3, in: catalog)
-        let items = { try XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
+        let items = { XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
         _ = try await engine.apply(engine.planExport(folder: catalog, items: items()))
 
         try store.applyRatingStates(["_DSC1.ARW": nil], in: catalog)
@@ -216,7 +216,7 @@ struct RoundTripTests {
 
     @Test func `a change on both sides is a conflict until resolved`() async throws {
         try store.updateRatings(fileNames: ["_DSC1.ARW"], rating: 3, in: catalog)
-        let items = { try XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
+        let items = { XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
         _ = try await engine.apply(engine.planExport(folder: catalog, items: items()))
 
         try store.updateRatings(fileNames: ["_DSC1.ARW"], rating: 4, in: catalog)
@@ -306,6 +306,41 @@ struct CopyTests {
         }
         #expect(conflicts == ["a.ARW"])
         #expect(try names(in: destination).isEmpty)
+    }
+
+    @Test func `a cancelled copy writes and copies nothing`() async throws {
+        let request = CopyRequest(source: source, destination: destination, dryRun: false)
+        let (engine, files, ratings) = (engine, files, ratings)
+        let task = Task { () async throws -> CopyOutcome in
+            // Cancelled before the sidecar export starts.
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await CopyTask.run(request, files: files, ratings: ratings, engine: engine)
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(try names(in: destination).isEmpty)
+        #expect(try !names(in: source).contains { $0.hasSuffix(".xmp") })
+    }
+
+    @Test func `by minimum rating 0 a cleared rating is cleared in the copied sidecar`() async throws {
+        // a.ARW was exported at 3, then unrated in the app.
+        _ = try await engine.apply(engine.planExport(
+            folder: source,
+            items: XMPExchangeAdapter.items(fileNames: ["a.ARW"], ratings: ratings),
+        ))
+        var cleared = ratings
+        cleared["a.ARW"] = nil
+
+        let request = CopyRequest(source: source, destination: destination, selection: .minimumRating(0), dryRun: false)
+        let outcome = try await CopyTask.run(request, files: files, ratings: cleared, engine: engine)
+        guard case let .finished(report) = outcome else {
+            Issue.record("expected finished, got \(outcome)")
+            return
+        }
+        #expect(report.exitCode == 0)
+        #expect(report.sidecarsWritten.contains("a.ARW"))
+        #expect(try text("a.xmp", in: destination).contains(#"xmp:Rating="0""#))
+        // d.ARW was never rated: still no decision, so no sidecar.
+        #expect(try !names(in: destination).contains("d.xmp"))
     }
 
     @Test func `the rsync arguments match RawCull's copy`() {
