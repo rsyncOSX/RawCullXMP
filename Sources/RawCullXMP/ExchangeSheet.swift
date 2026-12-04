@@ -29,10 +29,16 @@ struct ExchangeSheet: View {
             }
             if let results {
                 resultList(results)
+                if let failure {
+                    Text(failure).foregroundStyle(.red)
+                }
             } else if let plan {
                 Toggle("Show unchanged (\(plan.entries.count { $0.action == .unchanged }))", isOn: $showUnchanged)
                 XMPExchangePlanList(plan: shown(plan), resolutions: $resolutions)
                 Text(summary(plan)).font(.callout)
+                if let failure {
+                    Text(failure).foregroundStyle(.red)
+                }
             } else if let failure {
                 Text(failure).foregroundStyle(.red)
             } else {
@@ -120,17 +126,29 @@ struct ExchangeSheet: View {
         guard let plan else { return }
         working = true
         defer { working = false }
+        let applied: [XMPApplyResult]
         do {
-            let applied = try await model.engine.apply(plan, resolutions: resolutions)
+            applied = try await model.engine.apply(plan, resolutions: resolutions)
+        } catch let error as XMPStateSaveError {
+            // Sidecars were written but the exchange state was not saved. The
+            // results still hold values to import; the next plan finds the
+            // written files in step.
+            applied = error.results
+            failure = error.localizedDescription
+        } catch {
+            failure = error.localizedDescription
+            return
+        }
+        results = applied
+        do {
             // Imported values (and "keep sidecar" choices on export) are stored
             // in the rating store first, then recorded.
             try await XMPExchangeAdapter.storeImported(applied, plan: plan, store: model.store, engine: model.engine)
-            results = applied
-            model.refresh()
-            await model.checkSidecars()
         } catch {
             failure = error.localizedDescription
         }
+        model.refresh()
+        await model.checkSidecars()
     }
 
     private func resultList(_ results: [XMPApplyResult]) -> some View {

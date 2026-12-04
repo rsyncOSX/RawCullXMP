@@ -151,7 +151,7 @@ it while the editor writes.
 | 4.6 | Conflict in export, **Keep app** | Sidecar gets the app rating | | |
 | 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | | |
 | 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | | |
-| 4.9 | Conflict in import, **Keep app** | Nothing written (import never writes); the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
+| 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
 | 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | *Skipped: no rating in app* — clearing in the app does **not** clear the sidecar | | |
 | 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | | |
 | 4.12 | …then ⇧⌘E | **Create sidecar** for that file | | |
@@ -174,6 +174,10 @@ Reopen the folder or reopen the preview after each edit.
 | 5.9 | A sidecar with the rating as an attribute (`xmp:Rating="3"`) vs element (`<xmp:Rating>3</xmp:Rating>`) | Both updated in their own form (check with `diff`) | | |
 | 5.10 | Change two ratings, make the folder read-only (`chmod 555 "$TEST/A"`), ⇧⌘E | Each file fails with "The sidecar could not be written: …"; no sidecar changed, app does not crash. Restore with `chmod 755 "$TEST/A"` and export again | | |
 | 5.11 | During any export: `ls -a "$TEST/A"` afterwards | No `.NAME.xmp.<uuid>.tmp` files left behind | | |
+| 5.12 | Replace one sidecar with a symbolic link (`mv NAME.xmp /tmp/ && ln -s /tmp/NAME.xmp NAME.xmp`), change its app rating, ⇧⌘E | Row fails with "The sidecar could not be read: NAME.xmp is not a regular file"; the link and its target are untouched. Copy (6.x) does not list it. Restore the file afterwards | | |
+| 5.13 | Convert a sidecar without a rating to CRLF line endings (`perl -pi -e 's/\n/\r\n/' NAME.xmp`), rate it in the app, ⇧⌘E | Written; `cat -v NAME.xmp` shows `^M` at the end of every line, including the added `xmp:Rating` and `xmp:MetadataDate` | | |
+| 5.14 | A sidecar whose first `rdf:Description` declares only `xmlns:xmpMM` and a second declares `xmlns:xmp` (no rating), rate it, ⇧⌘E | Written; `xmp:Rating` is added to the second Description, never the `xmpMM` one | | |
+| 5.15 | Set a rating to `0x3` or `3e0` | *Skipped: rating "0x3" is not a whole number from -1 to 5*, like 5.3 | | |
 
 ## 6. Copy tagged files
 
