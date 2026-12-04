@@ -105,7 +105,7 @@ public enum CopyTask {
             if !blocking.isEmpty {
                 return .needsExport(conflicts: blocking.map(\.fileName))
             }
-            let results = try await engine.apply(plan)
+            let results = try await engine.apply(plan).results
             written = results.filter { $0.outcome == .written }.map(\.fileName)
         }
 
