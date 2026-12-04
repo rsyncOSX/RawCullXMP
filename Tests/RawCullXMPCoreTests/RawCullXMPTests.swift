@@ -123,6 +123,13 @@ struct RoundTripTests {
         try CatalogScanner.photos(in: catalog).map(\.name)
     }
 
+    @Test func `catalog order is numeric, ignores case and is total`() {
+        let names = ["_DSC10.ARW", "b.arw", "_DSC3.JPG", "_DSC2.ARW", "B.ARW", "_DSC3.ARW"]
+        #expect(names.sorted(by: CatalogScanner.listsBefore) == [
+            "_DSC2.ARW", "_DSC3.ARW", "_DSC3.JPG", "_DSC10.ARW", "B.ARW", "b.arw",
+        ])
+    }
+
     @Test func `the catalog lists images only`() throws {
         #expect(try photos() == ["_DSC1.ARW", "_DSC2.ARW", "_DSC3.ARW", "_DSC3.JPG", "_DSC4.DNG", "_DSC5.ARW"])
     }
