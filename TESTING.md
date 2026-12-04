@@ -239,3 +239,46 @@ other fields, whether it rewrote `MetadataDate`):
 - Setup: the example names `DSC06780` as the DxO-sidecar file, but the test copy
   had no sidecar for it, so it got a new sidecar instead of a patched one. The DxO
   files actually tested were `DSC06785`, `DSC06795`, `DSC06798`.
+
+---
+
+## Next steps (from 2026-12-04)
+
+State at the end of the day: XMPSidecarKit `v1.0.0` at `75f4470`, RawCullXMP
+`main` at `bbde78c`. All review findings are fixed; unrating, editor fixtures,
+progress and cancellation are done. First thing: check that CI passed for
+`75f4470` (it was still waiting for a macOS runner).
+
+### XMPSidecarKit
+
+1. **Let import read sidecars with an awkward rating form.** A rating the
+   patch cannot change (`rdf:parseType="Resource"`) is skipped in both
+   directions. Import only reads, so it could import it. Keep refusing a
+   duplicated rating, since the right value is unclear.
+2. **Make the toolkit name and error messages generic.** `x:xmptk` is
+   hard-coded as `"XMPSidecarKit 1.0.0"`, and some errors say "RawCull does
+   not change", which is wrong for other apps.
+3. **Prune the state file.** Records are never removed and are keyed by
+   folder path, so a moved folder or renamed volume loses its history.
+4. **Small items:** add the RAW extensions `arq`, `gpr` and `raw`; add tests
+   for the SwiftUI plan list.
+
+### Needs Thomas
+
+- Real sidecars from Lightroom Classic, Capture One and darktable to replace
+  the reconstructed fixtures in `XMPSidecarKit/Tests/XMPSidecarKitTests/Fixtures`.
+
+### RawCullXMP
+
+- Manually test what is new since this plan was last run: unrating in the app
+  then exporting (sidecar gets `xmp:Rating="0"`), the progress bar while
+  planning and applying, and Stop during an export (files done are kept,
+  planning again carries on).
+- Give the copy sheet a Stop button; the cancellation it needs is in place.
+- Clean up the two old `try` warnings in the tests.
+
+### Later
+
+- Move the adapter into the RawCull app
+  (`RawCull/Model/XMP/XMPExchangeAdapter.swift`), with RawCullXMP as the
+  test bed.
