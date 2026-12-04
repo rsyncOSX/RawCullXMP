@@ -7,10 +7,14 @@ import XMPSidecarKit
 ///
 /// | RawCull        | xmp:Rating export | xmp:Rating import | RawCull |
 /// | -------------- | ----------------- | ----------------- | ------- |
-/// | nil (unrated)  | not written       | 0 or missing      | nil     |
+/// | nil (unrated)  | 0 if cleared (1)  | 0 or missing      | nil     |
 /// | -1 reject      | -1                | -1                | -1      |
 /// | 0 keeper       | 1                 | 1                 | 0       |
 /// | 2…5            | same              | 2…5               | same    |
+///
+/// (1) Written only when the file was rated at the last exchange and the
+/// rating was then cleared in RawCull. Otherwise nil means no decision and
+/// nothing is written.
 public enum XMPExchangeAdapter {
     public static func xmpRating(fromRawCull rating: Int?) -> XMPRating? {
         switch rating {

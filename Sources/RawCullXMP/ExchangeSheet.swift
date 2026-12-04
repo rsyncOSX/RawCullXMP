@@ -91,7 +91,7 @@ struct ExchangeSheet: View {
         guard let plan else { return 0 }
         return plan.entries.count { entry in
             switch entry.action {
-            case .createSidecar, .updateSidecar, .importRating: true
+            case .createSidecar, .updateSidecar, .clearSidecarRating, .importRating: true
             case .conflict: (resolutions[entry.fileName] ?? .skip) != .skip
             default: false
             }
@@ -108,6 +108,7 @@ struct ExchangeSheet: View {
             let key = switch entry.action {
             case .createSidecar: "create"
             case .updateSidecar: "update"
+            case .clearSidecarRating: "clear"
             case .importRating: "import"
             case .unchanged: "unchanged"
             case .conflict: "conflict"
@@ -116,7 +117,7 @@ struct ExchangeSheet: View {
             }
             counts[key, default: 0] += 1
         }
-        let order = ["create", "update", "import", "conflict", "skipped", "failed", "unchanged"]
+        let order = ["create", "update", "clear", "import", "conflict", "skipped", "failed", "unchanged"]
         return order.compactMap { key in counts[key].map { "\($0) \(key)" } }.joined(separator: " · ")
     }
 

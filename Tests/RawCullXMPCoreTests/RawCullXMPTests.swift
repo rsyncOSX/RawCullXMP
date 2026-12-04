@@ -201,6 +201,19 @@ struct RoundTripTests {
         #expect(!reexport.entries.contains { $0.action == .createSidecar || $0.action == .updateSidecar })
     }
 
+    @Test func `unrating in RawCull clears the sidecar rating`() async throws {
+        try store.updateRatings(fileNames: ["_DSC1.ARW"], rating: 3, in: catalog)
+        let items = { try XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
+        _ = try await engine.apply(engine.planExport(folder: catalog, items: items()))
+
+        try store.applyRatingStates(["_DSC1.ARW": nil], in: catalog)
+        let plan = try await engine.planExport(folder: catalog, items: items())
+        #expect(plan.entries.map(\.action) == [.clearSidecarRating])
+        _ = await engine.apply(plan)
+        #expect(try text("_DSC1.xmp", in: catalog).contains(#"xmp:Rating="0""#))
+        #expect(try await engine.planImport(folder: catalog, items: items()).entries.map(\.action) == [.unchanged])
+    }
+
     @Test func `a change on both sides is a conflict until resolved`() async throws {
         try store.updateRatings(fileNames: ["_DSC1.ARW"], rating: 3, in: catalog)
         let items = { try XMPExchangeAdapter.items(fileNames: ["_DSC1.ARW"], ratings: store.ratings(in: catalog)) }
