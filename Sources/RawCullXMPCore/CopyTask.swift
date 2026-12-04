@@ -107,7 +107,9 @@ public enum CopyTask {
             }
             let outcome = await engine.apply(plan)
             // Stopped between files: never copy a half-exported selection.
-            if outcome.wasCancelled { throw CancellationError() }
+            if outcome.wasCancelled {
+                throw CancellationError()
+            }
             written = outcome.results.filter { $0.outcome == .written }.map(\.fileName)
         }
 
