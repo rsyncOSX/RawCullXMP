@@ -152,7 +152,7 @@ it while the editor writes.
 | 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | | |
 | 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | | |
 | 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
-| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | ✅ | `DSC06826`, `DSC06859` cleared after the 15:47 export; at 20:14 both got `xmp:Rating="0"` and a new `xmp:MetadataDate`, nothing else changed; records hold no rating. ⇧⌘I *Unchanged* not checked |
+| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | ✅ | `DSC06826`, `DSC06859` cleared after the 15:47 export; at 20:14 both got `xmp:Rating="0"` and a new `xmp:MetadataDate`, nothing else changed; records hold no rating. Import planned afterwards: both *Unchanged*; unrated `DSC07119`, `DSC07124` *Skipped: no rating in sidecar* |
 | 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | | |
 | 4.12 | …then ⇧⌘E | **Create sidecar** for that file | | |
 
