@@ -105,8 +105,10 @@ public enum CopyTask {
             if !blocking.isEmpty {
                 return .needsExport(conflicts: blocking.map(\.fileName))
             }
-            let results = await engine.apply(plan).results
-            written = results.filter { $0.outcome == .written }.map(\.fileName)
+            let outcome = await engine.apply(plan)
+            // Stopped between files: never copy a half-exported selection.
+            if outcome.wasCancelled { throw CancellationError() }
+            written = outcome.results.filter { $0.outcome == .written }.map(\.fileName)
         }
 
         // b. The file list: RAW names plus the sidecars that exist for them.
