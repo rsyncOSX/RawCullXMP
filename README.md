@@ -27,7 +27,9 @@ Or open `Package.swift` in Xcode and run the `RawCullXMP` scheme.
 | Import changed sidecars | Banner **Review Import…**, or **File › Import Ratings from XMP…** (⇧⌘I) |
 | Copy rated RAW files with sidecars | **File › Copy Tagged Files…** (⇧⌘C), rsync with a dry run by default |
 
-A round trip to test with an editor:
+The full manual test plan, with a results table to fill in, is in [TESTING.md](TESTING.md).
+
+A quick round trip to test with an editor:
 
 1. Open a copy of a shoot, rate a few photos, export.
 2. In Lightroom Classic run **Metadata › Read Metadata from Files** (Capture
