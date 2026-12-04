@@ -90,7 +90,7 @@ Import maps back the same way: `1` → keeper, `0` or missing → unrated.
 | 1.2 | Banner on open | Only if an existing sidecar has a rating ≠ 0: "…photos have ratings in XMP sidecars." For the DxO file with `Rating 0`: **no banner** | ✅ | DxO sidecars all `Rating 0`, no banner |
 | 1.3 | Rate with X, P, 2, 3, 4, 5 on six RAW files | Thumbnail labels: Rejected, Keeper, ★★ … ★★★★★ | ✅ | Rejected, Keeper, ★★–★★★★★ shown; `ratings.json` has -1, 0, 2, 3, 4, 5 |
 | 1.4 | Press 1 on another file | Gets ★★ (1 is never stored) | | |
-| 1.5 | ⌫ on a rated file | Rating cleared | | |
+| 1.5 | ⌫ on a rated file | Rating cleared | ✅ | `DSC06826` and `DSC06859` cleared: gone from `ratings.json`, status bar 8 → 6 rated |
 | 1.6 | ←/→ and ↑/↓ | Selection moves; loupe follows | | |
 | 1.7 | Filter: Rejected, Keepers, ★★ … ★★★★★, All | Grid shows only matching files | | |
 | 1.8 | Quit and relaunch, reopen **A** | Ratings are still there | ✅ | `ratings.json` keeps all 8 ratings for `/Users/thomas/XMPTest/` |
@@ -152,7 +152,7 @@ it while the editor writes.
 | 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | | |
 | 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | | |
 | 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
-| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | | |
+| 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | ✅ | `DSC06826`, `DSC06859` cleared after the 15:47 export; at 20:14 both got `xmp:Rating="0"` and a new `xmp:MetadataDate`, nothing else changed; records hold no rating. ⇧⌘I *Unchanged* not checked |
 | 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | | |
 | 4.12 | …then ⇧⌘E | **Create sidecar** for that file | | |
 
