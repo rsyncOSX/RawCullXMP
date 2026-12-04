@@ -248,10 +248,25 @@ other fields, whether it rewrote `MetadataDate`):
 
 ## Next steps (from 2026-12-04)
 
-State at the end of the day: XMPSidecarKit `v1.0.0` at `75f4470`, RawCullXMP
-`main` at `bbde78c`. All review findings are fixed; unrating, editor fixtures,
-progress and cancellation are done. First thing: check that CI passed for
-`75f4470` (it was still waiting for a macOS runner).
+State at the end of the day: XMPSidecarKit `main` and `v1.0.0` at `7d4a714`
+(tag moved from `75f4470`), RawCullXMP `main` at the commit that updated this
+section. All review findings are fixed; unrating, editor fixtures, progress
+and cancellation are done.
+
+Done since the morning:
+
+- Tests 1.3, 1.5 and 4.10 pass. For 4.10, `DSC06826` and `DSC06859` were
+  cleared after the first export and exported again as `xmp:Rating="0"`; an
+  import plan afterwards shows them *Unchanged*.
+- The DxO sidecar `DSC06795.xmp`, after RawCull exported 5 stars into it,
+  is now the fixture `dxo-photolab-kit-edited-5.xmp`, with tests: it differs
+  from the DxO original only in the rating and the inserted
+  `xmp:MetadataDate`, and a second edit replaces that date instead of adding
+  another.
+
+First thing: CI. The run for `75f4470` did not fail on the code; no macOS
+runner picked up the job within 15 minutes. No run had started for `7d4a714`
+yet. Check that one passes, and re-run if it is stuck again.
 
 ### XMPSidecarKit
 
@@ -274,10 +289,12 @@ progress and cancellation are done. First thing: check that CI passed for
 
 ### RawCullXMP
 
-- Manually test what is new since this plan was last run: unrating in the app
-  then exporting (sidecar gets `xmp:Rating="0"`), the progress bar while
-  planning and applying, and Stop during an export (files done are kept,
-  planning again carries on).
+- Manually test the progress bar while planning and applying, and Stop during
+  an export (files done are kept, planning again carries on): 8.3–8.6.
+  Unrating then exporting is done (4.10).
+- Still open in the plan: 1.4, 1.6, 1.7, 2.1–2.5, 2.11, 2.12, and sections
+  3–7 apart from 4.10. Section 3 needs an editor round trip (DxO PhotoLab 9
+  is installed).
 - Give the copy sheet a Stop button; the cancellation it needs is in place.
 
 ### Later
