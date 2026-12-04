@@ -6,8 +6,12 @@ later sections build on the state earlier ones leave behind. Fill in the
 **Result** column (✅ pass · ❌ fail · ⚠️ odd) and add notes, then report the
 filled-in file.
 
-Tested on: `__________` · macOS: `______` · XMPSidecarKit commit: `______` ·
+Tested on: `2026-12-04` · macOS: `27.2.1` · XMPSidecarKit commit: `51a3fea` ·
 Editors used: `__________`
+
+Test folder used: `~/XMPTest` (flat, no `A` subfolder): 10 ARW from `Moskus`,
+DxO sidecars for `DSC06785`, `DSC06795`, `DSC06798` (all `Rating 0`). No
+RAW+JPEG pair and no DNG yet, so 2.3's DNG/JPEG rows can't be tested.
 
 ## 0. Setup
 
@@ -82,14 +86,14 @@ Import maps back the same way: `1` → keeper, `0` or missing → unrated.
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 1.1 | ⌘O, open folder **A** | Grid lists RAW, JPEG and DNG files, sorted by name; `.xmp` files are not listed. Status bar: `N photos · 0 rated · K sidecars` (K = existing DxO sidecars) | | |
-| 1.2 | Banner on open | Only if an existing sidecar has a rating ≠ 0: "…photos have ratings in XMP sidecars." For the DxO file with `Rating 0`: **no banner** | | |
-| 1.3 | Rate with X, P, 2, 3, 4, 5 on six RAW files | Thumbnail labels: Rejected, Keeper, ★★ … ★★★★★ | | |
+| 1.1 | ⌘O, open folder **A** | Grid lists RAW, JPEG and DNG files, sorted by name; `.xmp` files are not listed. Status bar: `N photos · 0 rated · K sidecars` (K = existing DxO sidecars) | ✅ | 10 ARW sorted by name, no `.xmp` listed; `3 sidecars` = the 3 DxO files. Note: "rated" counts rejects and keepers too |
+| 1.2 | Banner on open | Only if an existing sidecar has a rating ≠ 0: "…photos have ratings in XMP sidecars." For the DxO file with `Rating 0`: **no banner** | ✅ | DxO sidecars all `Rating 0`, no banner |
+| 1.3 | Rate with X, P, 2, 3, 4, 5 on six RAW files | Thumbnail labels: Rejected, Keeper, ★★ … ★★★★★ | ✅ | Rejected, Keeper, ★★–★★★★★ shown; `ratings.json` has -1, 0, 2, 3, 4, 5 |
 | 1.4 | Press 1 on another file | Gets ★★ (1 is never stored) | | |
 | 1.5 | ⌫ on a rated file | Rating cleared | | |
 | 1.6 | ←/→ and ↑/↓ | Selection moves; loupe follows | | |
 | 1.7 | Filter: Rejected, Keepers, ★★ … ★★★★★, All | Grid shows only matching files | | |
-| 1.8 | Quit and relaunch, reopen **A** | Ratings are still there | | |
+| 1.8 | Quit and relaunch, reopen **A** | Ratings are still there | ✅ | `ratings.json` keeps all 8 ratings for `/Users/thomas/XMPTest/` |
 
 ## 2. First export
 
@@ -102,11 +106,11 @@ Leave at least two RAW files unrated. Rate the DxO-sidecar file (e.g. 3).
 | 2.3 | Check the skipped rows (always shown) | Unrated RAW: *Skipped: no rating in app*. DNG: *Skipped: editor reads the XMP inside this file*. JPEG of the pair: *Skipped: sidecar belongs to X.ARW* | | |
 | 2.4 | Keeper row | App column shows **1★** | | |
 | 2.5 | Summary line | Counts match the rows (e.g. `5 create · 1 update · 3 skipped`) | | |
-| 2.6 | Export | Result list: "Sidecar written" per file; no errors | | |
-| 2.7 | `ls "$TEST/A"` | One `.xmp` per rated RAW, named `NAME.xmp`. **No** `.xmp` for unrated RAW, DNG or the JPEG. No leftover `.*.tmp` files (`ls -a`) | | |
-| 2.8 | `cat` a new sidecar | Minimal file: `xmp:Rating` and `xmp:MetadataDate` (current time, your time zone offset) | | |
-| 2.9 | `diff` the DxO sidecar against the snapshot | **Only** the `<xmp:Rating>` value changed and an `<xmp:MetadataDate>` line was added after it. Keywords, `DateTimeOriginal`, packet wrapper, indentation untouched | | |
-| 2.10 | Status bar | `… rated · K sidecars` count went up | | |
+| 2.6 | Export | Result list: "Sidecar written" per file; no errors | ✅ | 8 sidecars written, no errors |
+| 2.7 | `ls "$TEST/A"` | One `.xmp` per rated RAW, named `NAME.xmp`. **No** `.xmp` for unrated RAW, DNG or the JPEG. No leftover `.*.tmp` files (`ls -a`) | ✅ | One `.xmp` per rated RAW; none for unrated 07119/07124; no `.tmp` left |
+| 2.8 | `cat` a new sidecar | Minimal file: `xmp:Rating` and `xmp:MetadataDate` (current time, your time zone offset) | ✅ | `xmp:Rating` + `xmp:MetadataDate` `2026-12-04T15:47:35+01:00`; keeper `1`, reject `-1` |
+| 2.9 | `diff` the DxO sidecar against the snapshot | **Only** the `<xmp:Rating>` value changed and an `<xmp:MetadataDate>` line was added after it. Keywords, `DateTimeOriginal`, packet wrapper, indentation untouched | ✅ | All 3 DxO files: only `<xmp:Rating>` 0→3/4/5 and a `<xmp:MetadataDate>` line after it |
+| 2.10 | Status bar | `… rated · K sidecars` count went up | ✅ | 3 → 8 sidecars. Status bar had an uneven gap after the path, fixed in `cd2ae0a` |
 | 2.11 | Export again (⇧⌘E) | Everything *Unchanged* or *Skipped*; button "Export 0 Files", disabled | | |
 | 2.12 | Reopen **A** | No banner (your own export is not offered back as an import) | | |
 
@@ -226,4 +230,8 @@ other fields, whether it rewrote `MetadataDate`):
 
 **Anything confusing in the previews or wording:**
 
-- 
+- Status bar: uneven gap between the folder path and `· N photos` (fixed in `cd2ae0a`).
+- Status bar: "N rated" counts rejects and keepers as rated.
+- Setup: the example names `DSC06780` as the DxO-sidecar file, but the test copy
+  had no sidecar for it, so it got a new sidecar instead of a patched one. The DxO
+  files actually tested were `DSC06785`, `DSC06795`, `DSC06798`.
