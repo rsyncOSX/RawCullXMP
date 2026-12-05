@@ -104,7 +104,7 @@ Leave at least two RAW files unrated. Rate the DxO-sidecar file (e.g. 3).
 | 2.1 | Snapshot the DxO sidecar (`cp … before.xmp`) | | ✅ | 2026-12-05: snapshot of `DSC06795.xmp` (DxO, kit-edited, 5★) |
 | 2.2 | ⇧⌘E | Preview lists **Create sidecar** for rated RAW files without a sidecar, **Update sidecar** for the DxO file. Button reads "Export N Files" | ✅ | `DSC06795` 5★→4★ *Update sidecar*, `DSC07119` *Create sidecar*; "Export 2 Files". Unchanged rows hidden behind "Show unchanged (7)" |
 | 2.3 | Check the skipped rows (always shown) | Unrated RAW: *Skipped: no rating in app*. DNG: *Skipped: editor reads the XMP inside this file*. JPEG of the pair: *Skipped: sidecar belongs to X.ARW* | ✅ | `DSC07124` *Skipped: no rating in app*, shown with unchanged hidden. No DNG or RAW+JPEG pair in the folder, so those rows are untested |
-| 2.4 | Keeper row | App column shows **1★** | | |
+| 2.4 | Keeper row | App column shows **1★** | ✅ | Show unchanged: the five keepers show 1★ in the App column |
 | 2.5 | Summary line | Counts match the rows (e.g. `5 create · 1 update · 3 skipped`) | ✅ | `1 create · 1 update · 1 skipped · 7 unchanged` |
 | 2.6 | Export | Result list: "Sidecar written" per file; no errors | ✅ | 8 sidecars written, no errors. 2026-12-05: 2 written, status bar 8 → 9 sidecars |
 | 2.7 | `ls "$TEST/A"` | One `.xmp` per rated RAW, named `NAME.xmp`. **No** `.xmp` for unrated RAW, DNG or the JPEG. No leftover `.*.tmp` files (`ls -a`) | ✅ | One `.xmp` per rated RAW; none for unrated 07119/07124; no `.tmp` left |
@@ -135,26 +135,26 @@ it while the editor writes.
 | 3.6 | **Review Import…** | **Import 4★** etc. for changed files; **Import unrated** for the one set to 0; the newly rated file is listed too | ✅ | 4× *Import 1★* (keeper), `DSC07119` *Import unrated*, 4× *Import 3★* (incl. the reject `DSC06876`); `9 import · 1 unchanged`; `DSC07118` (DxO rewrote it, same rating) *Unchanged* |
 | 3.7 | Import | Result list "Imported: …"; grid updates; banner gone | ✅ | "Imported: Keeper / ★★★ / unrated" per file; grid updated; banner gone; status bar 7 → 9 rated |
 | 3.8 | Editor set 1 star on a file | Imported as **Keeper** | ✅ | DxO 1★ on 06780, 06785, 06795, 06798 imported as **Keeper** |
-| 3.9 | ⇧⌘I again | Nothing left to import | | |
-| 3.10 | ⇧⌘E | Nothing to export (all *Unchanged*) | | |
+| 3.9 | ⇧⌘I again | Nothing left to import | ✅ | "10 unchanged", "Import 0 Ratings" disabled |
+| 3.10 | ⇧⌘E | Nothing to export (all *Unchanged*) | ✅ | "10 unchanged", "Export 0 Files" disabled |
 | 3.11 | Change a keyword/caption **only** in the editor, save, reopen in RawCullXMP | No banner; import shows *Unchanged* (rating didn't change) | | |
 
 ## 4. Change detection and conflicts
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 4.1 | Change a rating in RawCullXMP, then ⇧⌘I | That file: *Skipped: app changed, export first* | | |
-| 4.2 | Change a rating in the editor only (save), then ⇧⌘E in RawCullXMP | That file: *Skipped: sidecar changed, import first* | | |
-| 4.3 | Same file: change in RawCullXMP **and** to a different value in the editor | Banner counts it as a conflict ("…conflict with changes made here"). Preview: **Conflict** with a picker | | |
-| 4.4 | Same file changed on both sides to the **same** value | *Unchanged*, no conflict | | |
-| 4.5 | Conflict in **export**, leave picker on *Skip* | Not counted in the button; file untouched after export | | |
-| 4.6 | Conflict in export, **Keep app** | Sidecar gets the app rating | | |
-| 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | | |
-| 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | | |
-| 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | | |
+| 4.1 | Change a rating in RawCullXMP, then ⇧⌘I | That file: *Skipped: app changed, export first* | ✅ | `DSC06826` app 3→4: *Skipped: app changed, export first* |
+| 4.2 | Change a rating in the editor only (save), then ⇧⌘E in RawCullXMP | That file: *Skipped: sidecar changed, import first* | ✅ | `DSC06795` sidecar 1→2 (text edit): *Skipped: sidecar changed, import first* |
+| 4.3 | Same file: change in RawCullXMP **and** to a different value in the editor | Banner counts it as a conflict ("…conflict with changes made here"). Preview: **Conflict** with a picker | ✅ | `DSC06876` app 2, sidecar 4: picker in both previews; after an import the banner read "1 photos have new ratings in their XMP sidecars. 1 conflict with changes made here." |
+| 4.4 | Same file changed on both sides to the **same** value | *Unchanged*, no conflict | ✅ | `DSC07124` app and sidecar both 3→5: *Unchanged* |
+| 4.5 | Conflict in **export**, leave picker on *Skip* | Not counted in the button; file untouched after export | ✅ | "Export 1 Files" (conflict not counted); `DSC06876` byte-identical after export |
+| 4.6 | Conflict in export, **Keep app** | Sidecar gets the app rating | ✅ | `DSC06876` sidecar 4→2 with a new `MetadataDate`; app kept 2 |
+| 4.7 | Conflict in export, **Keep sidecar** | App takes the sidecar rating; sidecar untouched | ✅ | `DSC06826` app 5, sidecar 2: result "Imported: ★★", app 2, sidecar byte-identical |
+| 4.8 | Conflict in **import**, **Keep sidecar** | App takes the sidecar rating | ✅ | `DSC06859` app 4, sidecar 3: app took 3 |
+| 4.9 | Conflict in **import**: open the picker | Only *Keep sidecar* and *Skip* (import never writes, so *Keep app* is offered on export only). With *Skip*, the conflict shows again on the next import and export, until export with **Keep app** resolves it | ✅ | Import picker offers only *Keep sidecar* and *Skip*; export offers *Keep app*, *Keep sidecar*, *Skip*. A skipped conflict showed again in the banner and in export |
 | 4.10 | Clear (⌫) a rating that was exported, then ⇧⌘E | **Clear rating in sidecar**; after export the sidecar has `xmp:Rating` `0` and a new `xmp:MetadataDate`, nothing else changed. ⇧⌘I then shows *Unchanged*. A file never rated in the app is still *Skipped: no rating in app* | ✅ | `DSC06826`, `DSC06859` cleared after the 15:47 export; at 20:14 both got `xmp:Rating="0"` and a new `xmp:MetadataDate`, nothing else changed; records hold no rating. Import planned afterwards: both *Unchanged*; unrated `DSC07119`, `DSC07124` *Skipped: no rating in sidecar* |
-| 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | | |
-| 4.12 | …then ⇧⌘E | **Create sidecar** for that file | | |
+| 4.11 | Delete one sidecar in Finder, then ⇧⌘I | *Skipped: no rating in sidecar*; app rating **kept** | ✅ | `DSC06780.xmp` moved away: *Skipped: no rating in sidecar*, app keeper kept |
+| 4.12 | …then ⇧⌘E | **Create sidecar** for that file | ✅ | *Create sidecar*; new minimal sidecar with `xmp:Rating="1"` |
 
 ## 5. Safety and unusual sidecars
 
@@ -163,21 +163,21 @@ Reopen the folder or reopen the preview after each edit.
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 5.1 | **Stale file:** open the export preview with a file to update, then edit that sidecar's rating in a text editor, then click Export | That file fails with "The sidecar changed after the preview was made."; others written; the edited sidecar keeps your edit | | |
+| 5.1 | **Stale file:** open the export preview with a file to update, then edit that sidecar's rating in a text editor, then click Export | That file fails with "The sidecar changed after the preview was made."; others written; the edited sidecar keeps your edit | ✅ | `DSC07124`: "The sidecar changed after the preview was made."; the outside edit (3) kept, app rating unchanged |
 | 5.2 | Same for import: open import preview, edit the sidecar, Import | That file fails as stale; app rating unchanged | | |
-| 5.3 | Set a rating to `2.5` | *Skipped: rating "2.5" is not a whole number from -1 to 5*, shown as a problem. File never written by export | | |
-| 5.4 | Set a rating to `7` | Same as 5.3 | | |
+| 5.3 | Set a rating to `2.5` | *Skipped: rating "2.5" is not a whole number from -1 to 5*, shown as a problem. File never written by export | ✅ | Red *Skipped: rating "2.5" is not a…* in both previews; file byte-identical after export |
+| 5.4 | Set a rating to `7` | Same as 5.3 | ✅ | Same for `7` |
 | 5.5 | Put `xmp:Rating` in the file **twice** (attribute and element) | *Skipped: rating stored in a form RawCull does not change* (or a "not valid XMP" failure, if the parser rejects the duplicate); either way the file is untouched | | |
-| 5.6 | Truncate a sidecar (delete the last half) | Row shows a failure "The sidecar is not valid XMP: …"; other files unaffected; file untouched | | |
-| 5.7 | Add `xmlns:MicrosoftPhoto="http://ns.microsoft.com/photo/1.0/"` and `MicrosoftPhoto:Rating="50"` to a sidecar, change the app rating, ⇧⌘E | Row note: "Also has a Windows rating (50) that will not be changed"; after export only `xmp:Rating` changed | | |
-| 5.8 | Rename a sidecar to upper case `NAME.XMP` | Found and updated in place; no second `NAME.xmp` created | | |
+| 5.6 | Truncate a sidecar (delete the last half) | Row shows a failure "The sidecar is not valid XMP: …"; other files unaffected; file untouched | ❌ | **Not rejected.** A sidecar cut after the `rdf:Description` opening (700 bytes) parses through ImageIO as a sidecar with no rating: export shows *Skipped: sidecar changed, import first*, and import offers **Import unrated**, which would clear the app rating. See Failures. **Fixed** in XMPSidecarKit (strict XML check before ImageIO); retest |
+| 5.7 | Add `xmlns:MicrosoftPhoto="http://ns.microsoft.com/photo/1.0/"` and `MicrosoftPhoto:Rating="50"` to a sidecar, change the app rating, ⇧⌘E | Row note: "Also has a Windows rating (50) that will not be changed"; after export only `xmp:Rating` changed | ✅ | Orange note "Also has a Windows rating (50) that wi…"; after export only `xmp:Rating` and `xmp:MetadataDate` changed, `MicrosoftPhoto:Rating` 50 kept |
+| 5.8 | Rename a sidecar to upper case `NAME.XMP` | Found and updated in place; no second `NAME.xmp` created | ✅ | `DSC06859.XMP` updated in place, no lowercase file created |
 | 5.9 | A sidecar with the rating as an attribute (`xmp:Rating="3"`) vs element (`<xmp:Rating>3</xmp:Rating>`) | Both updated in their own form (check with `diff`) | | |
-| 5.10 | Change two ratings, make the folder read-only (`chmod 555 "$TEST/A"`), ⇧⌘E | Each file fails with "The sidecar could not be written: …"; no sidecar changed, app does not crash. Restore with `chmod 755 "$TEST/A"` and export again | | |
-| 5.11 | During any export: `ls -a "$TEST/A"` afterwards | No `.NAME.xmp.<uuid>.tmp` files left behind | | |
-| 5.12 | Replace one sidecar with a symbolic link (`mv NAME.xmp /tmp/ && ln -s /tmp/NAME.xmp NAME.xmp`), change its app rating, ⇧⌘E | Row fails with "The sidecar could not be read: NAME.xmp is not a regular file"; the link and its target are untouched. Copy (6.x) does not list it. Restore the file afterwards | | |
+| 5.10 | Change two ratings, make the folder read-only (`chmod 555 "$TEST/A"`), ⇧⌘E | Each file fails with "The sidecar could not be written: …"; no sidecar changed, app does not crash. Restore with `chmod 755 "$TEST/A"` and export again | ✅ | "The sidecar could not be written: You don't have permission to save the file “.DSC06876.xmp.<uuid>.tmp” in the folder “XMPTest”."; no file changed, no crash |
+| 5.11 | During any export: `ls -a "$TEST/A"` afterwards | No `.NAME.xmp.<uuid>.tmp` files left behind | ✅ | No `.tmp` files after any export, including the failed one in 5.10 |
+| 5.12 | Replace one sidecar with a symbolic link (`mv NAME.xmp /tmp/ && ln -s /tmp/NAME.xmp NAME.xmp`), change its app rating, ⇧⌘E | Row fails with "The sidecar could not be read: NAME.xmp is not a regular file"; the link and its target are untouched. Copy (6.x) does not list it. Restore the file afterwards | ✅ | Export: "The sidecar could not be read: DSC07124.xmp is not a regular file"; link and target untouched. Import follows the link (by design) |
 | 5.13 | Convert a sidecar without a rating to CRLF line endings (`perl -pi -e 's/\n/\r\n/' NAME.xmp`), rate it in the app, ⇧⌘E | Written; `cat -v NAME.xmp` shows `^M` at the end of every line, including the added `xmp:Rating` and `xmp:MetadataDate` | | |
 | 5.14 | A sidecar whose first `rdf:Description` declares only `xmlns:xmpMM` and a second declares `xmlns:xmp` (no rating), rate it, ⇧⌘E | Written; `xmp:Rating` is added to the second Description, never the `xmpMM` one | | |
-| 5.15 | Set a rating to `0x3` or `3e0` | *Skipped: rating "0x3" is not a whole number from -1 to 5*, like 5.3 | | |
+| 5.15 | Set a rating to `0x3` or `3e0` | *Skipped: rating "0x3" is not a whole number from -1 to 5*, like 5.3 | ✅ | `0x3`: red *Skipped: rating "0x3" is not a…*; file untouched |
 
 ## 6. Copy tagged files
 
@@ -186,28 +186,28 @@ Give folder **A** a mix: rejects, keepers, 2–5 stars, unrated. Destination:
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 6.1 | ⇧⌘C, Tagged files, **Dry run on**, Copy | rsync exit 0; output lists only files with ≥ 2 stars plus their sidecars; nothing in `Copy`. "sidecars written first" not shown | | |
-| 6.2 | Dry run **off**, both sidecar toggles on, after changing one rating in the app | "1 sidecars written first"; `Copy` holds each ≥ 2★ RAW with its `.xmp` next to it; the new sidecar has the new rating | | |
-| 6.3 | Keepers and rejects | **Not** copied by "Tagged files" | | |
+| 6.1 | ⇧⌘C, Tagged files, **Dry run on**, Copy | rsync exit 0; output lists only files with ≥ 2 stars plus their sidecars; nothing in `Copy`. "sidecars written first" not shown | ✅ | rsync exit 0 · 5 RAW files · 5 sidecars; only ≥ 2★ listed; nothing copied; no "written first" |
+| 6.2 | Dry run **off**, both sidecar toggles on, after changing one rating in the app | "1 sidecars written first"; `Copy` holds each ≥ 2★ RAW with its `.xmp` next to it; the new sidecar has the new rating | ✅ | "1 sidecars written first"; `DSC06876` (changed to 5★ in the app) copied with the new sidecar |
+| 6.3 | Keepers and rejects | **Not** copied by "Tagged files" | ✅ | Keepers and rejects not in the list |
 | 6.4 | By minimum rating 0 | Unrated, keepers and stars copied; rejects not | | |
 | 6.5 | By minimum rating 4 | Only 4★ and 5★ | | |
 | 6.6 | "Copy XMP sidecars" off | Only RAW files copied | | |
 | 6.7 | "Write changed ratings…" off, with an unexported change | Sidecar copied with its **old** rating | | |
-| 6.8 | Create a conflict (4.3) on a ≥ 2★ file, Copy with dry run off | "Copy stopped: 1 sidecars need a decision first (NAME)"; nothing copied; button opens Export | | |
+| 6.8 | Create a conflict (4.3) on a ≥ 2★ file, Copy with dry run off | "Copy stopped: 1 sidecars need a decision first (NAME)"; nothing copied; button opens Export | ✅ | "Copy stopped: 1 sidecars need a decision first (DSC07124.ARW)."; nothing copied and no sidecar written; the button opened Export |
 | 6.9 | Same with an editor-only change (*sidecar newer*) | Also stops | | |
 | 6.10 | No files match | "Nothing to copy…" | | |
 | 6.11 | File names with spaces or non-ASCII (e.g. `Æ Ø Å.ARW`) | Copied correctly | | |
-| 6.12 | Run the same copy twice | Second run copies nothing new (`--update`) | | |
+| 6.12 | Run the same copy twice | Second run copies nothing new (`--update`) | ✅ | Second run: "sent 420 bytes", nothing copied |
 | 6.13 | Open `Copy` in the editor | Ratings shown match | | |
 
 ## 7. Multiple folders and state
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 7.1 | `cp -R "$TEST/A" "$TEST/B"`, open **B** | Ratings in B are separate from A (B starts unrated); banner offers the sidecar ratings as a first-time import | | |
-| 7.2 | Import in B, then reopen A | A's ratings and records unchanged | | |
-| 7.3 | `cat ~/Library/Application\ Support/RawCullXMP/xmp-exchange.json` | Records per folder; looks sensible | | |
-| 7.4 | Delete `xmp-exchange.json` only, reopen A | Behaves as a first exchange: equal ratings *Unchanged*, differing ones **Conflict**, no data lost | | |
+| 7.1 | `cp -R "$TEST/A" "$TEST/B"`, open **B** | Ratings in B are separate from A (B starts unrated); banner offers the sidecar ratings as a first-time import | ✅ | `~/XMPTest-B` (APFS clone): 0 rated; banner "9 photos have ratings in XMP sidecars. 9 can be imported." |
+| 7.2 | Import in B, then reopen A | A's ratings and records unchanged | ✅ | Imported 9 in B; A's ratings identical before and after |
+| 7.3 | `cat ~/Library/Application\ Support/RawCullXMP/xmp-exchange.json` | Records per folder; looks sensible | ✅ | `folders` keyed by path, each record a rating and a SHA-256 digest |
+| 7.4 | Delete `xmp-exchange.json` only, reopen A | Behaves as a first exchange: equal ratings *Unchanged*, differing ones **Conflict**, no data lost | ✅ | No banner; export: 9 *Unchanged*, `DSC07119` *Skipped: no rating in app*. No differing ratings, so the Conflict case was not exercised. State file restored afterwards |
 
 ## 8. Larger shoot (optional)
 
@@ -226,8 +226,21 @@ Give folder **A** a mix: rejects, keepers, 2–5 stars, unrated. Destination:
 
 **Failures and oddities** (test #, what happened, expected, files attached):
 
-1. 
-2. 
+1. **5.6, truncated sidecar is read as "no rating".** `DSC06795.xmp` cut to its
+   first 700 bytes (ends inside `rdf:Description`, before `xmp:Rating`) is
+   accepted by `XMPSidecarReader`: ImageIO parses the partial XML. Export
+   skips it as *sidecar changed, import first*; import offers **Import
+   unrated**, which would clear the app's 2★ on the strength of a corrupt file.
+   Expected: a failure "The sidecar is not valid XMP: …" in both directions.
+   The `malformed.xmp` fixture is cut after the first line, so the tests never
+   met this case. Likely fix: check the bytes are well-formed XML (for
+   example with `XMLParser`) before handing them to ImageIO, and add a
+   truncated-DxO fixture.
+   **Fixed 2026-12-05:** the reader parses the bytes with `XMLParser` before
+   ImageIO and fails them with "The sidecar is not valid XMP: the XML is
+   incomplete or not well-formed (line N)". New fixture
+   `dxo-photolab-truncated.xmp`, with reader and planning tests in both
+   directions. Retest 5.6 in the app.
 
 **Editor notes** (how each editor showed rejects, keepers, whether it kept
 other fields, whether it rewrote `MetadataDate`):
@@ -247,6 +260,12 @@ other fields, whether it rewrote `MetadataDate`):
 
 - Status bar: uneven gap between the folder path and `· N photos` (fixed in `cd2ae0a`).
 - Status bar: "N rated" counts rejects and keepers as rated.
+- Banner: "1 photos have new ratings…" and copy: "1 sidecars written first",
+  "1 sidecars need a decision first": singular forms missing.
+- 5.10: the write error names the hidden temp file
+  (`.DSC06876.xmp.<uuid>.tmp`) rather than the sidecar.
+- Preview Action texts are cut off at the column width ("Skipped: app
+  changed, export…", "Skipped: rating "2.5" is not a…"); no tooltip.
 - Section 3: after the editor writes, RawCullXMP shows nothing new until the
   folder is reopened (⌘O); it only scans on open.
 - Import preview shows a keeper as **Import 1★** (the plan said "Import 4★"
@@ -269,13 +288,18 @@ imported as Keeper.
 State left behind: `~/XMPTest` app ratings and sidecars agree (5 keepers,
 4× 3★, `DSC07119` unrated).
 
-Next time, start with:
+Later the same morning Claude drove the app (a bundled copy of the debug
+build) and simulated editor changes by editing sidecars as text: 2.4,
+3.9, 3.10, 4.1–4.9, 4.11, 4.12, 5.1, 5.3, 5.4, 5.7, 5.8, 5.10–5.12, 5.15,
+6.1–6.3, 6.8, 6.12 and 7.1–7.4 pass. **5.6 fails** (Failures, 1).
 
-- 2.4: in the export preview tick *Show unchanged*; the keepers' App column
-  should show 1★.
-- 3.9 (⇧⌘I: nothing to import), 3.10 (⇧⌘E: Export 0 Files), 3.11 (change
-  only a keyword in DxO, reopen: no banner).
-- Then section 4 (conflicts), 5 (unusual sidecars), 6 (copy), 7, 8.3–8.6.
+State left behind: `~/XMPTest` app ratings, sidecars and records agree
+(`DSC06795` 2★, `06826` 3★, `06859` 4★, `06876` 5★, `07124` 4★, four
+keepers, `07119` unrated). `~/XMPTest-B` is an APFS clone used for 7.x,
+with its own ratings and records; delete it when no longer needed.
+
+Still open: 3.11 (keyword-only change in DxO), 5.2, 5.5, 5.9, 5.13, 5.14,
+6.4–6.7, 6.9–6.11, 6.13, and 8.x (needs a large shoot).
 
 ## Next steps (from 2026-12-04)
 
@@ -323,8 +347,8 @@ yet. Check that one passes, and re-run if it is stuck again.
 - Manually test the progress bar while planning and applying, and Stop during
   an export (files done are kept, planning again carries on): 8.3–8.6.
   Unrating then exporting is done (4.10).
-- Still open in the plan: 2.4, 3.9–3.11, and sections 4–7 apart from 4.10
-  (see *Session 2026-12-05* above).
+- Retest 5.6 in the app (fixed in XMPSidecarKit).
+- Still open in the plan: see *Session 2026-12-05* above.
 - Give the copy sheet a Stop button; the cancellation it needs is in place.
 
 ### Later
