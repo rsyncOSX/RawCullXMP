@@ -6,8 +6,8 @@ later sections build on the state earlier ones leave behind. Fill in the
 **Result** column (✅ pass · ❌ fail · ⚠️ odd) and add notes, then report the
 filled-in file.
 
-Tested on: `2026-12-04` · macOS: `27.2.1` · XMPSidecarKit commit: `75f4470` ·
-Editors used: `__________`
+Tested on: `2026-12-04`, `2026-12-05` · macOS: `27.2.1` · XMPSidecarKit commit: `75f4470` ·
+Editors used: `DxO PhotoLab 9`
 
 Test folder used: `~/XMPTest` (flat, no `A` subfolder): 10 ARW from `Moskus`,
 DxO sidecars for `DSC06785`, `DSC06795`, `DSC06798` (all `Rating 0`). No
@@ -89,10 +89,10 @@ Import maps back the same way: `1` → keeper, `0` or missing → unrated.
 | 1.1 | ⌘O, open folder **A** | Grid lists RAW, JPEG and DNG files, sorted by name; `.xmp` files are not listed. Status bar: `N photos · 0 rated · K sidecars` (K = existing DxO sidecars) | ✅ | 10 ARW sorted by name, no `.xmp` listed; `3 sidecars` = the 3 DxO files. Note: "rated" counts rejects and keepers too |
 | 1.2 | Banner on open | Only if an existing sidecar has a rating ≠ 0: "…photos have ratings in XMP sidecars." For the DxO file with `Rating 0`: **no banner** | ✅ | DxO sidecars all `Rating 0`, no banner |
 | 1.3 | Rate with X, P, 2, 3, 4, 5 on six RAW files | Thumbnail labels: Rejected, Keeper, ★★ … ★★★★★ | ✅ | Rejected, Keeper, ★★–★★★★★ shown; `ratings.json` has -1, 0, 2, 3, 4, 5 |
-| 1.4 | Press 1 on another file | Gets ★★ (1 is never stored) | | |
+| 1.4 | Press 1 on another file | Gets ★★ (1 is never stored) | ✅ | `DSC07119` shows ★★; `ratings.json` stores 2 |
 | 1.5 | ⌫ on a rated file | Rating cleared | ✅ | `DSC06826` and `DSC06859` cleared: gone from `ratings.json`, status bar 8 → 6 rated |
-| 1.6 | ←/→ and ↑/↓ | Selection moves; loupe follows | | |
-| 1.7 | Filter: Rejected, Keepers, ★★ … ★★★★★, All | Grid shows only matching files | | |
+| 1.6 | ←/→ and ↑/↓ | Selection moves; loupe follows | ✅ | |
+| 1.7 | Filter: Rejected, Keepers, ★★ … ★★★★★, All | Grid shows only matching files | ✅ | Each filter showed exactly the matching files; ★★★★ empty |
 | 1.8 | Quit and relaunch, reopen **A** | Ratings are still there | ✅ | `ratings.json` keeps all 8 ratings for `/Users/thomas/XMPTest/` |
 
 ## 2. First export
@@ -101,18 +101,18 @@ Leave at least two RAW files unrated. Rate the DxO-sidecar file (e.g. 3).
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 2.1 | Snapshot the DxO sidecar (`cp … before.xmp`) | | | |
-| 2.2 | ⇧⌘E | Preview lists **Create sidecar** for rated RAW files without a sidecar, **Update sidecar** for the DxO file. Button reads "Export N Files" | | |
-| 2.3 | Check the skipped rows (always shown) | Unrated RAW: *Skipped: no rating in app*. DNG: *Skipped: editor reads the XMP inside this file*. JPEG of the pair: *Skipped: sidecar belongs to X.ARW* | | |
+| 2.1 | Snapshot the DxO sidecar (`cp … before.xmp`) | | ✅ | 2026-12-05: snapshot of `DSC06795.xmp` (DxO, kit-edited, 5★) |
+| 2.2 | ⇧⌘E | Preview lists **Create sidecar** for rated RAW files without a sidecar, **Update sidecar** for the DxO file. Button reads "Export N Files" | ✅ | `DSC06795` 5★→4★ *Update sidecar*, `DSC07119` *Create sidecar*; "Export 2 Files". Unchanged rows hidden behind "Show unchanged (7)" |
+| 2.3 | Check the skipped rows (always shown) | Unrated RAW: *Skipped: no rating in app*. DNG: *Skipped: editor reads the XMP inside this file*. JPEG of the pair: *Skipped: sidecar belongs to X.ARW* | ✅ | `DSC07124` *Skipped: no rating in app*, shown with unchanged hidden. No DNG or RAW+JPEG pair in the folder, so those rows are untested |
 | 2.4 | Keeper row | App column shows **1★** | | |
-| 2.5 | Summary line | Counts match the rows (e.g. `5 create · 1 update · 3 skipped`) | | |
-| 2.6 | Export | Result list: "Sidecar written" per file; no errors | ✅ | 8 sidecars written, no errors |
+| 2.5 | Summary line | Counts match the rows (e.g. `5 create · 1 update · 3 skipped`) | ✅ | `1 create · 1 update · 1 skipped · 7 unchanged` |
+| 2.6 | Export | Result list: "Sidecar written" per file; no errors | ✅ | 8 sidecars written, no errors. 2026-12-05: 2 written, status bar 8 → 9 sidecars |
 | 2.7 | `ls "$TEST/A"` | One `.xmp` per rated RAW, named `NAME.xmp`. **No** `.xmp` for unrated RAW, DNG or the JPEG. No leftover `.*.tmp` files (`ls -a`) | ✅ | One `.xmp` per rated RAW; none for unrated 07119/07124; no `.tmp` left |
 | 2.8 | `cat` a new sidecar | Minimal file: `xmp:Rating` and `xmp:MetadataDate` (current time, your time zone offset) | ✅ | `xmp:Rating` + `xmp:MetadataDate` `2026-12-04T15:47:35+01:00`; keeper `1`, reject `-1` |
-| 2.9 | `diff` the DxO sidecar against the snapshot | **Only** the `<xmp:Rating>` value changed and an `<xmp:MetadataDate>` line was added after it. Keywords, `DateTimeOriginal`, packet wrapper, indentation untouched | ✅ | All 3 DxO files: only `<xmp:Rating>` 0→3/4/5 and a `<xmp:MetadataDate>` line after it |
+| 2.9 | `diff` the DxO sidecar against the snapshot | **Only** the `<xmp:Rating>` value changed and an `<xmp:MetadataDate>` line was added after it. Keywords, `DateTimeOriginal`, packet wrapper, indentation untouched | ✅ | All 3 DxO files: only `<xmp:Rating>` 0→3/4/5 and a `<xmp:MetadataDate>` line after it. 2026-12-05, second edit of `DSC06795`: only the rating 5→4 and the existing `MetadataDate` replaced, no second date added |
 | 2.10 | Status bar | `… rated · K sidecars` count went up | ✅ | 3 → 8 sidecars. Status bar had an uneven gap after the path, fixed in `cd2ae0a` |
-| 2.11 | Export again (⇧⌘E) | Everything *Unchanged* or *Skipped*; button "Export 0 Files", disabled | | |
-| 2.12 | Reopen **A** | No banner (your own export is not offered back as an import) | | |
+| 2.11 | Export again (⇧⌘E) | Everything *Unchanged* or *Skipped*; button "Export 0 Files", disabled | ✅ | 2026-12-05, all in sync: rows *Unchanged* or *Skipped*, "Export 0 Files" disabled |
+| 2.12 | Reopen **A** | No banner (your own export is not offered back as an import) | ✅ | |
 
 ## 3. Round trip with an editor
 
@@ -127,14 +127,14 @@ it while the editor writes.
 
 | # | Step | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 3.1 | Open **A** in the editor and read metadata | Stars match RawCullXMP. Keeper shows as 1 star | | |
-| 3.2 | How does the editor show a **reject** (`-1`)? | Record what you see (Bridge shows Reject; others may ignore it or show 0 stars) | | |
-| 3.3 | In the editor: change 3 ratings, set one to 0 stars, rate one previously unrated RAW; save metadata to files | | | |
-| 3.4 | `diff` the DxO sidecar again | Editor's own changes; note whether it kept or rewrote `xmp:MetadataDate` | | |
-| 3.5 | Reopen **A** in RawCullXMP | Banner: "N photos have new ratings in their XMP sidecars. N can be imported." | | |
-| 3.6 | **Review Import…** | **Import 4★** etc. for changed files; **Import unrated** for the one set to 0; the newly rated file is listed too | | |
-| 3.7 | Import | Result list "Imported: …"; grid updates; banner gone | | |
-| 3.8 | Editor set 1 star on a file | Imported as **Keeper** | | |
+| 3.1 | Open **A** in the editor and read metadata | Stars match RawCullXMP. Keeper shows as 1 star | ✅ | DxO PhotoLab 9, 2026-12-05: all stars match; keeper `DSC07118` shows ★1 |
+| 3.2 | How does the editor show a **reject** (`-1`)? | Record what you see (Bridge shows Reject; others may ignore it or show 0 stars) | ⚠️ | DxO PhotoLab 9 shows the reject `DSC06876` (`-1`) as 0 stars with no reject mark in the thumbnail |
+| 3.3 | In the editor: change 3 ratings, set one to 0 stars, rate one previously unrated RAW; save metadata to files | | ✅ | DxO PhotoLab 9: 06826, 06859, 07124 (unrated) and 06876 (reject) → 3★; 06780, 06785, 06795, 06798 → 1★; 07119 → 0. Clicking a star sets that rating; clearing needs the 0 key. DxO also rewrote the kit's minimal sidecars in its full format when it showed them, ratings unchanged |
+| 3.4 | `diff` the DxO sidecar again | Editor's own changes; note whether it kept or rewrote `xmp:MetadataDate` | ✅ | DxO moves `xmp:Rating` after `MetadataDate`, adds `xmpMM:PreservedFileName`, and keeps the old `xmp:MetadataDate` (never updates it). It rounded `DateTimeOriginal` `.537` → `.536` on `DSC06785`. Change detection uses the file digest, so the stale date does not matter |
+| 3.5 | Reopen **A** in RawCullXMP | Banner: "N photos have new ratings in their XMP sidecars. N can be imported." | ✅ | After ⌘O: "9 photos have new ratings in their XMP sidecars. 9 can be imported."; status bar 10 sidecars. The app only rescans on open, so the folder must be reopened after the editor writes |
+| 3.6 | **Review Import…** | **Import 4★** etc. for changed files; **Import unrated** for the one set to 0; the newly rated file is listed too | ✅ | 4× *Import 1★* (keeper), `DSC07119` *Import unrated*, 4× *Import 3★* (incl. the reject `DSC06876`); `9 import · 1 unchanged`; `DSC07118` (DxO rewrote it, same rating) *Unchanged* |
+| 3.7 | Import | Result list "Imported: …"; grid updates; banner gone | ✅ | "Imported: Keeper / ★★★ / unrated" per file; grid updated; banner gone; status bar 7 → 9 rated |
+| 3.8 | Editor set 1 star on a file | Imported as **Keeper** | ✅ | DxO 1★ on 06780, 06785, 06795, 06798 imported as **Keeper** |
 | 3.9 | ⇧⌘I again | Nothing left to import | | |
 | 3.10 | ⇧⌘E | Nothing to export (all *Unchanged*) | | |
 | 3.11 | Change a keyword/caption **only** in the editor, save, reopen in RawCullXMP | No banner; import shows *Unchanged* (rating didn't change) | | |
@@ -234,17 +234,49 @@ other fields, whether it rewrote `MetadataDate`):
 
 - Lightroom Classic:
 - Capture One:
-- DxO PhotoLab:
+- DxO PhotoLab 9: shows a reject (`-1`) as 0 stars with no reject mark, but
+  keeps `-1` in the file when it rewrites it. Shows the keeper (`1`) as 1 star.
+  Clicking a star sets that rating; only the 0 key clears it. It rewrites the
+  kit's minimal sidecars in its full format as soon as it shows them, even with
+  no change, and creates a sidecar (`Rating 0`) for unrated files it shows.
+  On rewrite it moves `xmp:Rating` after `xmp:MetadataDate`, adds
+  `xmpMM:PreservedFileName`, keeps the old `xmp:MetadataDate` (never updates
+  it), and rounded one `DateTimeOriginal` from `.537` to `.536`.
 
 **Anything confusing in the previews or wording:**
 
 - Status bar: uneven gap between the folder path and `· N photos` (fixed in `cd2ae0a`).
 - Status bar: "N rated" counts rejects and keepers as rated.
+- Section 3: after the editor writes, RawCullXMP shows nothing new until the
+  folder is reopened (⌘O); it only scans on open.
+- Import preview shows a keeper as **Import 1★** (the plan said "Import 4★"
+  etc.), while the result list says "Imported: Keeper". Consistent with the
+  mapping table, but the two wordings differ.
 - Setup: the example names `DSC06780` as the DxO-sidecar file, but the test copy
   had no sidecar for it, so it got a new sidecar instead of a patched one. The DxO
   files actually tested were `DSC06785`, `DSC06795`, `DSC06798`.
 
 ---
+
+## Session 2026-12-05
+
+Passed: 1.4, 1.6, 1.7, 2.1–2.3, 2.5–2.9 (again, with a second edit of a DxO
+sidecar), 2.11, 2.12, 3.1, 3.3–3.8. 3.2 noted (DxO shows a reject as 0 stars).
+The round trip with DxO PhotoLab 9 works: 9 ratings imported, the sidecar
+DxO rewrote without changing its rating stayed *Unchanged*, and DxO 1★
+imported as Keeper.
+
+State left behind: `~/XMPTest` app ratings and sidecars agree (5 keepers,
+4× 3★, `DSC07119` unrated). `~/XMPTest-snap/` holds the sidecars from before
+the DxO round trip; delete it when no longer needed.
+
+Next time, start with:
+
+- 2.4: in the export preview tick *Show unchanged*; the keepers' App column
+  should show 1★.
+- 3.9 (⇧⌘I: nothing to import), 3.10 (⇧⌘E: Export 0 Files), 3.11 (change
+  only a keyword in DxO, reopen: no banner).
+- Then section 4 (conflicts), 5 (unusual sidecars), 6 (copy), 7, 8.3–8.6.
 
 ## Next steps (from 2026-12-04)
 
@@ -292,9 +324,8 @@ yet. Check that one passes, and re-run if it is stuck again.
 - Manually test the progress bar while planning and applying, and Stop during
   an export (files done are kept, planning again carries on): 8.3–8.6.
   Unrating then exporting is done (4.10).
-- Still open in the plan: 1.4, 1.6, 1.7, 2.1–2.5, 2.11, 2.12, and sections
-  3–7 apart from 4.10. Section 3 needs an editor round trip (DxO PhotoLab 9
-  is installed).
+- Still open in the plan: 2.4, 3.9–3.11, and sections 4–7 apart from 4.10
+  (see *Session 2026-12-05* above).
 - Give the copy sheet a Stop button; the cancellation it needs is in place.
 
 ### Later
