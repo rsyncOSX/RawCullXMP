@@ -267,8 +267,7 @@ DxO rewrote without changing its rating stayed *Unchanged*, and DxO 1★
 imported as Keeper.
 
 State left behind: `~/XMPTest` app ratings and sidecars agree (5 keepers,
-4× 3★, `DSC07119` unrated). `~/XMPTest-snap/` holds the sidecars from before
-the DxO round trip; delete it when no longer needed.
+4× 3★, `DSC07119` unrated).
 
 Next time, start with:
 
